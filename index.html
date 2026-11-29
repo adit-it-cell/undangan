@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Undangan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hutan: #12342f;
+      --kabut: #e6eee4;
+      --kertas: #fcfdfa;
+      --kuning: #f2a900;
+      --mawar: #b8405e;
+      --lumut: #4b6458;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body {
+      background: var(--kabut);
+      color: var(--hutan);
+      font-family: "Figtree", system-ui, sans-serif;
+      line-height: 1.55;
+      padding: 1.25rem 1rem 3rem;
+    }
+    .kartu {
+      max-width: 620px;
+      margin: 0 auto;
+      background: var(--kertas);
+      border: 2px solid var(--hutan);
+      outline: 1px solid var(--hutan);
+      outline-offset: -9px;
+      border-radius: 6px;
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+    }
+    h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 700; margin: 0; }
+    .untuk { color: var(--lumut); margin: 0 0 1.5rem; }
+    .untuk strong { color: var(--hutan); font-weight: 600; display: block; font-size: 1.15rem; }
+    h1 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1.12; margin-bottom: .6rem; }
+    .dari { color: var(--lumut); margin: 0 0 1.25rem; }
+    .pesan { max-width: 46ch; margin: 0 auto 2rem; }
+
+    /* Hitung mundur */
+    .hitung { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: 0 auto 1rem; max-width: 440px; }
+    .ubin { background: var(--hutan); color: #cfe0d6; border-radius: 10px; padding: .8rem .2rem .6rem; }
+    .ubin b { display: block; font-family: "Fraunces", Georgia, serif; font-size: clamp(1.8rem, 9vw, 2.6rem); line-height: 1.1; color: var(--kuning); font-variant-numeric: tabular-nums; }
+    .ubin span { font-size: .85rem; }
+    .status { min-height: 1.6em; color: var(--lumut); margin: 0 0 2rem; }
+
+    /* Rincian */
+    dl { margin: 0 auto 1.5rem; max-width: 420px; text-align: left; display: grid; grid-template-columns: 7.5rem 1fr; gap: .6rem 1rem; border-top: 1px solid var(--hutan); padding-top: 1.25rem; }
+    dt { color: var(--lumut); }
+    dd { margin: 0; font-weight: 500; }
+
+    .aksi { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-bottom: 1.25rem; }
+    .tombol, button {
+      font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 2px solid var(--hutan); border-radius: 999px;
+      padding: .65rem 1.3rem;
+      background: transparent; color: var(--hutan);
+      display: inline-block;
+    }
+    .tombol:hover, button:hover { background: var(--hutan); color: var(--kertas); }
+    .utama { background: var(--mawar); border-color: var(--mawar); color: #fff; }
+    .utama:hover { background: #9c3350; border-color: #9c3350; color: #fff; }
+    :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid var(--kuning); outline-offset: 3px; }
+
+    iframe { width: 100%; height: 250px; border: 2px solid var(--hutan); border-radius: 8px; margin-bottom: 2rem; }
+
+    /* RSVP */
+    h2 { font-size: 1.6rem; margin-bottom: .3rem; }
+    .rsvp p { margin: 0 0 1rem; color: var(--lumut); }
+    form { display: grid; gap: .8rem; text-align: left; max-width: 420px; margin: 0 auto; }
+    label { display: grid; gap: .25rem; font-weight: 500; }
+    input, select, textarea {
+      font: inherit; color: var(--hutan); background: #fff;
+      border: 2px solid var(--hutan); border-radius: 10px; padding: .6rem .75rem; width: 100%;
+    }
+    form .utama { justify-self: stretch; margin-top: .4rem; }
+
+    /* Pembuat undangan */
+    .pembuat { max-width: 620px; margin: 2rem auto 0; padding: 1.25rem 1.5rem; border: 2px dashed var(--lumut); border-radius: 12px; }
+    .pembuat summary { cursor: pointer; font-weight: 600; font-size: 1.1rem; }
+    .pembuat form { max-width: none; margin: 1rem 0 0; }
+    .dua { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    small { color: var(--lumut); font-weight: 400; }
+    .hasil { margin-top: 1rem; display: grid; gap: .6rem; }
+    .hasil .baris { display: flex; flex-wrap: wrap; gap: .6rem; }
+    @media (max-width: 480px) {
+      .kartu { padding: 2rem 1rem 1.5rem; }
+      dl { grid-template-columns: 1fr; gap: .1rem; }
+      dd { margin-bottom: .7rem; }
+      .dua { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <article class="kartu">
+    <p class="untuk" id="untuk-wrap" hidden>Kepada Yth. <strong id="untuk"></strong></p>
+    <h1 id="acara"></h1>
+    <p class="dari" id="dari"></p>
+    <p class="pesan" id="pesan"></p>
+
+    <div class="hitung" id="hitung" aria-label="Hitung mundur menuju acara">
+      <div class="ubin"><b id="h-hari">0</b><span>hari</span></div>
+      <div class="ubin"><b id="h-jam">0</b><span>jam</span></div>
+      <div class="ubin"><b id="h-menit">0</b><span>menit</span></div>
+      <div class="ubin"><b id="h-detik">0</b><span>detik</span></div>
+    </div>
+    <p class="status" id="status"></p>
+
+    <dl>
+      <dt>Hari dan tanggal</dt><dd id="d-tanggal"></dd>
+      <dt>Waktu</dt><dd id="d-waktu"></dd>
+      <dt>Tempat</dt><dd id="d-tempat"></dd>
+      <dt>Alamat</dt><dd id="d-alamat"></dd>
+    </dl>
+
+    <div class="aksi">
+      <a class="tombol" id="kalender" target="_blank" rel="noopener">Tambah ke kalender</a>
+      <a class="tombol" id="peta-link" target="_blank" rel="noopener">Buka di Google Maps</a>
+    </div>
+    <iframe id="peta" title="Peta lokasi acara" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+    <section class="rsvp">
+      <h2>Konfirmasi kehadiran</h2>
+      <p>Jawabanmu akan terkirim lewat WhatsApp ke penyelenggara.</p>
+      <form id="form-rsvp">
+        <label>Nama kamu
+          <input id="r-nama" maxlength="60" required>
+        </label>
+        <label>Apakah bisa hadir?
+          <select id="r-hadir">
+            <option value="ya">Ya, saya hadir</option>
+            <option value="tidak">Maaf, saya tidak bisa hadir</option>
+          </select>
+        </label>
+        <label id="r-jumlah-wrap">Jumlah orang yang datang
+          <input id="r-jumlah" type="number" min="1" max="10" value="1">
+        </label>
+        <button class="utama" type="submit">Kirim lewat WhatsApp</button>
+      </form>
+    </section>
+  </article>
+
+  <details class="pembuat" id="pembuat" open>
+    <summary>Buat undanganmu sendiri</summary>
+    <form id="form-buat">
+      <label>Nama acara <input id="b-acara" maxlength="80" placeholder="Syukuran Ulang Tahun Sinta" required></label>
+      <label>Dari (penyelenggara) <input id="b-dari" maxlength="60" placeholder="Keluarga Sinta"></label>
+      <div class="dua">
+        <label>Tanggal <input id="b-tanggal" type="date" required></label>
+        <label>Jam <input id="b-jam" type="time" value="18:00" required></label>
+      </div>
+      <label>Nama tempat <input id="b-tempat" maxlength="80" placeholder="Rumah Sinta" required></label>
+      <label>Alamat lengkap <small>(dipakai untuk peta)</small> <input id="b-alamat" maxlength="160" placeholder="Jl. Contoh No. 12, Kota Anda"></label>
+      <label>Nomor WhatsApp penyelenggara <small>(contoh: 081234567890)</small> <input id="b-wa" inputmode="tel" maxlength="20" placeholder="081234567890"></label>
+      <label>Pesan singkat <textarea id="b-pesan" rows="3" maxlength="240" placeholder="Kami mengundang kamu untuk berbagi kebahagiaan bersama kami."></textarea></label>
+      <label>Nama tamu <small>(opsional, tampil sebagai "Kepada Yth.")</small> <input id="b-untuk" maxlength="60" placeholder="Budi dan keluarga"></label>
+      <button class="utama" type="submit">Buat tautan undangan</button>
+    </form>
+    <div class="hasil" id="hasil" hidden>
+      <label>Tautan undangan <input id="tautan" readonly></label>
+      <div class="baris">
+        <button type="button" id="salin">Salin tautan</button>
+        <a class="tombol" id="lihat" target="_blank" rel="noopener">Lihat hasilnya</a>
+      </div>
+      <small>Untuk tamu lain, ganti kolom "Nama tamu" lalu klik "Buat tautan undangan" lagi.</small>
+    </div>
+  </details>
+
+  <script>
+    // ---------- Ambil data dari URL ----------
+    const p = new URLSearchParams(location.search);
+    const ambil = (k, maks) => (p.get(k) || '').trim().slice(0, maks);
+    const demo = !p.has('acara');
+    const dua = n => String(n).padStart(2, '0');
+
+    const besok30 = new Date(); besok30.setDate(besok30.getDate() + 30);
+    const tanggalDemo = besok30.getFullYear() + '-' + dua(besok30.getMonth() + 1) + '-' + dua(besok30.getDate());
+
+    const data = {
+      acara:  ambil('acara', 80)  || 'Syukuran Ulang Tahun Sinta',
+      dari:   ambil('dari', 60)   || (demo ? 'Keluarga Sinta' : ''),
+      untuk:  ambil('untuk', 60),
+      tanggal: ambil('tanggal', 10) || tanggalDemo,
+      jam:    ambil('jam', 5)     || '18:00',
+      tempat: ambil('tempat', 80) || 'Rumah Sinta',
+      alamat: ambil('alamat', 160) || (demo ? 'Monumen Nasional, Jakarta' : ''),
+      wa:     ambil('wa', 20),
+      pesan:  ambil('pesan', 240) || 'Kami mengundang kamu untuk berbagi kebahagiaan bersama kami.'
+    };
+
+    // Waktu acara (waktu setempat milik pembuka halaman)
+    const [th, tb, tt] = data.tanggal.split('-').map(Number);
+    const [jj, mm] = data.jam.split(':').map(Number);
+    const mulai = new Date(th, (tb || 1) - 1, tt || 1, jj || 0, mm || 0);
+    const valid = !isNaN(mulai.getTime());
+
+    // ---------- Tampilkan (textContent: aman dari XSS) ----------
+    const $ = id => document.getElementById(id);
+    document.title = data.acara;
+    $('acara').textContent = data.acara;
+    $('dari').textContent = data.dari ? 'Dari ' + data.dari : '';
+    $('pesan').textContent = data.pesan;
+    if (data.untuk) { $('untuk').textContent = data.untuk; $('untuk-wrap').hidden = false; $('r-nama').value = data.untuk; }
+
+    if (valid) {
+      $('d-tanggal').textContent = mulai.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      $('d-waktu').textContent = data.jam.replace(':', '.') + ' WIB';
+    } else {
+      $('d-tanggal').textContent = '-'; $('d-waktu').textContent = '-';
+    }
+    $('d-tempat').textContent = data.tempat;
+    $('d-alamat').textContent = data.alamat || '-';
+
+    // ---------- Peta ----------
+    const lokasi = data.alamat || data.tempat;
+    $('peta').src = 'https://maps.google.com/maps?q=' + encodeURIComponent(lokasi) + '&output=embed';
+    $('peta-link').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lokasi);
+
+    // ---------- Kalender (Google Calendar, durasi 3 jam) ----------
+    if (valid) {
+      const fmt = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const selesai = new Date(mulai.getTime() + 3 * 3600 * 1000);
+      $('kalender').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+        + '&text=' + encodeURIComponent(data.acara)
+        + '&dates=' + fmt(mulai) + '/' + fmt(selesai)
+        + '&details=' + encodeURIComponent(data.pesan)
+        + '&location=' + encodeURIComponent(lokasi);
+    } else {
+      $('kalender').hidden = true;
+    }
+
+    // ---------- Hitung mundur ----------
+    const timer = setInterval(tick, 1000);
+    function tick() {
+      if (!valid) { $('hitung').hidden = true; clearInterval(timer); return; }
+      const s = Math.floor((mulai.getTime() - Date.now()) / 1000);
+      if (s <= 0) {
+        $('hitung').hidden = true;
+        $('status').textContent = 'Acara sudah dimulai atau selesai. Terima kasih sudah menjadi bagian dari hari spesial ini.';
+        clearInterval(timer);
+        return;
+      }
+      $('h-hari').textContent = Math.floor(s / 86400);
+      $('h-jam').textContent = dua(Math.floor(s % 86400 / 3600));
+      $('h-menit').textContent = dua(Math.floor(s % 3600 / 60));
+      $('h-detik').textContent = dua(s % 60);
+      $('status').textContent = 'Sampai jumpa di hari H.';
+    }
+    tick();
+
+    // ---------- RSVP lewat WhatsApp ----------
+    function rapikanWa(nomor) {
+      let d = nomor.replace(/\D/g, '');
+      if (d.startsWith('0')) d = '62' + d.slice(1);
+      else if (d.startsWith('8')) d = '62' + d;
+      return d;
+    }
+    $('r-hadir').addEventListener('change', () => {
+      $('r-jumlah-wrap').hidden = $('r-hadir').value === 'tidak';
+    });
+    $('form-rsvp').addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = $('r-nama').value.trim();
+      const hadir = $('r-hadir').value === 'ya';
+      const n = Math.min(Math.max(parseInt($('r-jumlah').value, 10) || 1, 1), 10);
+      const teks = 'Halo' + (data.dari ? ' ' + data.dari : '') + ', saya ' + nama
+        + (hadir ? ' akan hadir di ' + data.acara + ' (total ' + n + ' orang).'
+                 : ' mohon maaf tidak bisa hadir di ' + data.acara + '. Terima kasih atas undangannya.');
+      const nomor = rapikanWa(data.wa);
+      const url = 'https://wa.me/' + nomor + '?text=' + encodeURIComponent(teks);
+      window.open(url, '_blank', 'noopener');
+    });
+
+    // ---------- Pembuat undangan (hanya tampil di halaman contoh) ----------
+    if (!demo) {
+      $('pembuat').hidden = true;
+    } else {
+      $('b-tanggal').value = tanggalDemo;
+      $('form-buat').addEventListener('submit', e => {
+        e.preventDefault();
+        const q = new URLSearchParams();
+        const isi = { acara: 'b-acara', dari: 'b-dari', untuk: 'b-untuk', tanggal: 'b-tanggal', jam: 'b-jam',
+                      tempat: 'b-tempat', alamat: 'b-alamat', wa: 'b-wa', pesan: 'b-pesan' };
+        for (const k in isi) { const v = $(isi[k]).value.trim(); if (v) q.set(k, v); }
+        const tautan = location.origin + location.pathname + '?' + q.toString();
+        $('tautan').value = tautan;
+        $('lihat').href = tautan;
+        $('hasil').hidden = false;
+      });
+      $('salin').addEventListener('click', async e => {
+        const input = $('tautan');
+        try { await navigator.clipboard.writeText(input.value); }
+        catch { input.select(); document.execCommand('copy'); }
+        e.target.textContent = 'Tautan disalin';
+      });
+    }
+  </script>
+</body>
+</html>
